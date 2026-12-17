@@ -198,7 +198,7 @@ public class Window : IDisposable, ISizeProvider
     public bool AutoLayoutOnResize { get; set; } = true;
 
     // Return true to mark the message as handled.
-    internal Func<uint, nint, nint, bool> OnNativeMessage { get; set; }
+    public Func<uint, nint, nint, bool> OnNativeMessage { get; set; }
 
     // return true to proceed with the close
     public Func<bool> OnCloseRequest;
