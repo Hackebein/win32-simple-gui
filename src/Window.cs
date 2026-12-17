@@ -30,16 +30,7 @@ public class Window : IDisposable, ISizeProvider
     private Color _background;
     private nint _backgroundBrush;
 
-    public Window(string title, int width, int height, Font font, Icon icon = null)
-        : this(title, width, height, font, icon, initiallyVisible: true)
-    {
-    }
-
-    /// <summary>
-    /// Creates a window without showing it when initiallyVisible is false.
-    /// Set State to WindowState.Normal to show it later.
-    /// </summary>
-    public Window(string title, int width, int height, Font font, Icon icon, bool initiallyVisible)
+    public Window(string title, int width, int height, Font font, Icon icon = null, bool initiallyVisible = true)
     {
         EnsureClass();
         _font = font ?? throw new ArgumentNullException(nameof(font));
@@ -205,6 +196,9 @@ public class Window : IDisposable, ISizeProvider
 
     public Action OnResize;
     public bool AutoLayoutOnResize { get; set; } = true;
+
+    // Return true to mark the message as handled.
+    internal Func<uint, nint, nint, bool> OnNativeMessage { get; set; }
 
     // return true to proceed with the close
     public Func<bool> OnCloseRequest;
@@ -500,6 +494,8 @@ public class Window : IDisposable, ISizeProvider
     private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam)
     {
         var window = FromHwnd(hwnd);
+        if (window?.OnNativeMessage?.Invoke(msg, wParam, lParam) == true) return 0;
+
         switch (msg)
         {
             case NativeBindings.WM_NCCREATE:
